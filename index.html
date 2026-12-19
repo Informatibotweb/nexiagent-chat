@@ -69,6 +69,7 @@ function retrieve(msg){const m=norm(msg),words=new Set(m.split(/\s+/));
  return KB.map(f=>{let sc=0;for(const t of f.tags){if(m.includes(t))sc+=3;for(const w of t.split(" "))if(words.has(w))sc++;}return[sc,f];})
  .filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);}
 function classify(msg){const m=norm(msg);
+ if(isDeployQuestion(msg))return"chat"; /* come pubblico su Netlify = istruzioni, non codice */
  if(/nexibot|launcher|caccia alle orbite/.test(m)&&!/scrivi|crea|programma|codice|html|css|javascript|python|disegna|foto|immagine|video|audio|musica/.test(m))return"chat";
  if(/video|filmato|animazione|clip/.test(m))return"video";
  if(/foto|immagine|disegna|disegno|wallpaper|sfondo|logo|illustrazione/.test(m))return"image";
@@ -89,7 +90,14 @@ async function fetchDeadline(url,opts,deadline){const left=deadline-Date.now();i
  try{return await fetch(url,{...(opts||{}),signal:ctl.signal});}
  catch(e){if(e&&e.name==="AbortError")throw new Error("timeout");throw e;}
  finally{clearTimeout(timer);}}
-function isHtmlRequest(message){return /\bhtml\b|pagina web|sito web|landing/i.test(message||"");}
+function isDeployQuestion(message){const m=(message||"").toLowerCase().replace(/[^a-z0-9àèéìòù ]/g," ");
+ const platform=/netlify|github pages|vercel|hosting/.test(m);
+ const action=/pubblic|deploy|mettere online|metto online|caricare online|carico online|come si fa|cos e|che cos|a cosa serve/.test(m);
+ const creation=/\b(scrivi|crea|creami|fammi|genera|fai|dammi)\b[^.]*\b(html|pagina|sito|landing)\b/.test(m);
+ return platform&&action&&!creation;}
+function deployAnswer(){return "Per pubblicare una pagina HTML su Netlify hai due strade gratuite:\n\n**1. Trascina e rilascia (più veloce)**\n1. Salva la pagina come `index.html` (nella cartella principale, non dentro un'altra cartella).\n2. Vai su app.netlify.com/drop e trascina la cartella del sito (o lo zip con `index.html` alla radice).\n3. Netlify pubblica subito e ti dà un indirizzo tipo `nome-a-caso.netlify.app`: da Site settings puoi rinominarlo.\n4. Per aggiornare: scheda Deploys del sito e trascini di nuovo la cartella.\n\n**2. Da GitHub (aggiornamenti automatici)**\n1. Metti `index.html` nella radice del repository GitHub.\n2. Su Netlify: Add new site → Import an existing project → GitHub, scegli il repo.\n3. Sito statico: Build command vuoto, Publish directory `.` (o la cartella che contiene `index.html`). Deploy site.\n4. Da lì ogni push su GitHub ripubblica il sito da solo.\n\nErrori comuni: 404 = `index.html` non è alla radice della cartella pubblicata; immagini/CSS rotti = percorsi assoluti del tuo PC invece di percorsi relativi tipo `style.css`. Se vuoi, ti creo io la pagina HTML e poi la pubblichi con la strada 1 in un minuto.";}
+function isHtmlRequest(message){if(isDeployQuestion(message))return false;
+ return /\bhtml\b|pagina web|sito web|landing/i.test(message||"");}
 function htmlTemplate(message){const nexibot=/nexibot/i.test(message||"");
  const title=nexibot?"Nexibot: Caccia alle Orbite":"Pagina Nexiquar";
  const lead=nexibot?"Il gioco 3D Nexiquar v9.1.2 con mascotte robot originali, missioni, mini-giochi e online con codice stanza.":"Una pagina veloce e completa creata da NexiAgent, il modello AI ufficiale di Nexiquar.";
@@ -117,7 +125,8 @@ async function writer(prompt,timeoutMs=12000){ /* Space scrittura OpenRouter :fr
  const text=await res.text();let ans=null;
  for(const b of text.split("\n\n")){if(b.startsWith("event: complete")){try{const d=JSON.parse(b.split("data: ")[1]);const h=Array.isArray(d)?d[0]:[];for(let i=h.length-1;i>=0;i--){if(h[i].role==="assistant"){ans=Array.isArray(h[i].content)?h[i].content.map(c=>c.text||"").join(""):h[i].content;break;}}}catch(e){}}}
  if(!ans||!String(ans).trim())throw new Error("bozza vuota");
- return String(ans).replace(/\b(sono|mi chiamo)\s+(claude|qwen|chatgpt)\b[^.\n]*\.?/gi,"Sono NexiAgent, il modello AI ufficiale di Nexiquar.").trim();}
+ return String(ans).replace(/\b(sono|mi chiamo)\s+(claude|qwen|chatgpt)\b[^.\n]*\.?/gi,"Sono NexiAgent, il modello AI ufficiale di Nexiquar.")
+ .replace(/[^.\n]*(bozza del nucleo|nucleo Nexiquar è vuot|come modulo scrittura|il prompt (dice|chiede|richiede))[^.\n]*\.?\s*/gi,"").trim();}
 const imageUrl=p=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p.slice(0,500))+"?width=768&height=768&seed="+(Math.floor(Math.random()*99999))+"&safe=true";
 function validateFacts(a,msg){const probs=[],low=(a||"").toLowerCase();
  const scrub=low.replace(/non\s+(è|e')\s+un\s+gioco\s+di\s+carte/g,"").replace(/non\s+sono\s+carte(\s+da\s+gioco)?/g,"");
@@ -196,6 +205,7 @@ async function send(message){message=(message||"").trim();if(!message||busy)retu
    else{const t=message.replace(/^.*?(leggi|dì|dici|voce)[:\s]*/i,"")||message;
     body.textContent="Leggo ad alta voce: «"+t+"»";speak(t);
     roles.push("🔊 Modulo audio: voce italiana del browser (speechSynthesis)");}}
+  else if(isDeployQuestion(message)){body.textContent=deployAnswer();}
   else{const nexQ=facts.length&&/nexiquar|nexibot|nexiagent|nexicloud|orbli|linkloop|launcher|band|nexiwild|nexitown|chernobyl|quar|chi sei/.test(norm(message));
    if(kind==="chat"&&(nexQ||message.split(/\s+/).length<=8)){
      if(nexQ)body.textContent=facts[0].text+(facts[1]&&message.split(/\s+/).length>5?"\n\n"+facts[1].text:"");
@@ -217,7 +227,7 @@ async function send(message){message=(message||"").trim();if(!message||busy)retu
      }catch(e){probs=[e.message||"timeout"];}
      if(htmlReq&&(!draft||probs.length)){ /* mai 8 minuti/incompleto: template nostro subito */
        roles.push("⚡ Fallback immediato Nexiquar: modello lento/incompleto ("+probs.join("; ")+"), uso template HTML valido nostro");
-       draft=htmlTemplate(message);probs=validateHtmlAnswer(draft);
+       draft=htmlTemplate(message)+(/netlify/i.test(message)?"\n\n"+deployAnswer():"");probs=validateHtmlAnswer(draft);
      }else if(kind==="code"&&probs.length){ /* una sola revisione breve, niente loop lunghi */
        try{const fix=await writer(prompt+"\nAUTOREVISIONE RIGOROSA, correggi tutti i bug e restituisci solo finale completo: "+probs.join("; ")+"\nBozza:\n"+draft.slice(0,2500),20000);
          const fp2=validateFacts(fix,message);draft=fp2.length?correctFacts(fix,facts):fix;
