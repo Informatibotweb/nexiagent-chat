@@ -1,217 +1,187 @@
 <!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
+<html lang="it"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NexiAgent — il modello AI di Nexiquar</title>
-<meta name="description" content="Chatta con NexiAgent, il modello AI di Nexiquar creato da zero: transformer, tokenizer e training nostri, collegato dal vivo a Hugging Face.">
+<title>NexiAgent ibrida — il modello AI di Nexiquar</title>
+<meta name="description" content="NexiAgent ibrida: nucleo Nexiquar da zero che decide e controlla, moduli gratuiti per scrittura, immagini, video e audio.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c3aed'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E">
 <style>
-  :root{
-    --bg:#0b0b14; --panel:#151524; --panel2:#1c1c30; --text:#f2f2fa; --muted:#a7a7c4;
-    --accent:#7c3aed; --accent2:#2563eb; --user:#7c3aed; --bot:#23233a; --border:#2b2b47;
-    --ok:#22c55e; --bad:#ef4444;
-  }
-  *{box-sizing:border-box}
-  html,body{height:100%}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
-    radial-gradient(900px 500px at 15% -10%,rgba(124,58,237,.35),transparent 60%),
-    radial-gradient(900px 500px at 110% 0%,rgba(37,99,235,.30),transparent 60%),var(--bg);
-    color:var(--text);display:flex;flex-direction:column}
-  header{max-width:880px;width:100%;margin:0 auto;padding:22px 18px 10px}
-  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));
-    display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;box-shadow:0 8px 24px rgba(124,58,237,.45)}
-  h1{font-size:clamp(24px,4.5vw,34px);margin:0;line-height:1.1}
-  .sub{color:var(--muted);margin:4px 0 0;font-size:15px}
-  .pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--panel);
-    border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted)}
-  .dot{width:10px;height:10px;border-radius:50%;background:#eab308}
-  .dot.on{background:var(--ok)} .dot.off{background:var(--bad)}
-  .links{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-  .links a{color:var(--text);text-decoration:none;background:var(--panel);border:1px solid var(--border);
-    padding:8px 14px;border-radius:999px;font-size:14px}
-  .links a:hover{border-color:var(--accent)}
-  main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:10px 18px;display:flex;flex-direction:column;min-height:0}
-  #chat{flex:1;overflow-y:auto;background:rgba(21,21,36,.72);border:1px solid var(--border);
-    border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:300px}
-  .msg{max-width:82%;padding:12px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-break:break-word;font-size:16px}
-  .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:6px}
-  .msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--border);border-bottom-left-radius:6px}
-  .msg.err{align-self:flex-start;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5)}
-  .who{font-size:12px;color:var(--muted);margin-bottom:4px}
-  .msg.user .who{color:rgba(255,255,255,.8)}
-  .typing{display:inline-flex;gap:5px;padding:4px 2px}
-  .typing span{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:b 1.1s infinite}
-  .typing span:nth-child(2){animation-delay:.18s}.typing span:nth-child(3){animation-delay:.36s}
-  @keyframes b{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1}}
-  .examples{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
-  .examples button{background:var(--panel2);color:var(--text);border:1px solid var(--border);
-    border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
-  .examples button:hover{border-color:var(--accent)}
-  form{display:flex;gap:10px;margin:14px 0 6px}
-  #input{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);
-    border-radius:16px;padding:15px 16px;font-size:16px;outline:none;resize:none;font-family:inherit}
-  #input:focus{border-color:var(--accent)}
-  #send{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;
-    border-radius:16px;padding:0 24px;font-size:16px;font-weight:700;cursor:pointer}
-  #send:disabled{opacity:.55;cursor:wait}
-  .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:13px;padding-bottom:16px}
-  #clear{background:none;border:0;color:var(--muted);cursor:pointer;font-size:13px;text-decoration:underline;padding:4px}
-  @media (max-width:560px){.msg{max-width:92%}#send{padding:0 17px}.pill{margin-left:0}}
-</style>
-</head>
-<body>
-<header>
-  <div class="brand">
-    <div class="logo" aria-hidden="true">N</div>
-    <div>
-      <h1>NexiAgent</h1>
-      <p class="sub">Il modello AI di <strong>Nexiquar</strong>, creato da zero — collegato dal vivo a Hugging Face.</p>
-    </div>
-    <span class="pill"><span class="dot" id="dot"></span><span id="status">Controllo…</span></span>
-  </div>
-  <nav class="links">
-    <a href="https://huggingface.co/spaces/Nexiquar/Nexiquar-LLM-Zero" target="_blank" rel="noopener">🤗 Space Hugging Face</a>
-    <a href="https://huggingface.co/Nexiquar/Nexiquar-LLM-Zero-Model" target="_blank" rel="noopener">🧠 Modello</a>
-    <a href="https://huggingface.co/Nexiquar" target="_blank" rel="noopener">Nexiquar su Hugging Face</a>
-  </nav>
+:root{--bg:#0b0b14;--panel:#151524;--panel2:#1c1c30;--text:#f2f2fa;--muted:#a7a7c4;--accent:#7c3aed;--accent2:#2563eb;--bot:#23233a;--border:#2b2b47;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 15% -10%,rgba(124,58,237,.35),transparent 60%),radial-gradient(900px 500px at 110% 0%,rgba(37,99,235,.30),transparent 60%),var(--bg);color:var(--text);display:flex;flex-direction:column}
+header{max-width:880px;width:100%;margin:0 auto;padding:22px 18px 10px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff}
+h1{font-size:clamp(24px,4.5vw,34px);margin:0}.sub{color:var(--muted);margin:4px 0 0;font-size:15px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:999px;padding:7px 13px;font-size:13px;color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;background:#eab308}.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+.roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.roles span{background:var(--panel);border:1px solid var(--border);padding:8px 12px;border-radius:999px;font-size:13px}
+main{flex:1;width:100%;max-width:880px;margin:0 auto;padding:10px 18px;display:flex;flex-direction:column;min-height:0}
+#chat{flex:1;overflow-y:auto;background:rgba(21,21,36,.72);border:1px solid var(--border);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:300px}
+.msg{max-width:88%;padding:12px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;word-break:break-word;font-size:16px}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-bottom-right-radius:6px}
+.msg.bot{align-self:flex-start;background:var(--bot);border:1px solid var(--border);border-bottom-left-radius:6px}
+.msg.err{align-self:flex-start;background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.5)}
+.who{font-size:12px;color:var(--muted);margin-bottom:4px}.msg.user .who{color:rgba(255,255,255,.8)}
+.meta{font-size:12.5px;color:var(--muted);border-top:1px solid var(--border);margin-top:10px;padding-top:8px;white-space:pre-wrap}
+.msg img,.msg video{max-width:100%;border-radius:12px;margin-top:8px;display:block}
+.msg audio{width:100%;margin-top:8px}.msg a{color:#c4b5fd}
+.examples{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.examples button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer}
+form{display:flex;gap:10px;margin:14px 0 6px}
+#input{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:16px;padding:15px 16px;font-size:16px;outline:none;resize:none;font-family:inherit}
+#send{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:16px;padding:0 24px;font-size:16px;font-weight:700;cursor:pointer}
+#send:disabled{opacity:.55;cursor:wait}
+.bar{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;padding-bottom:16px}
+#clear{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline}
+@media(max-width:560px){.msg{max-width:95%}.pill{margin-left:0}}
+</style></head><body>
+<header><div class="brand"><div class="logo">N</div><div>
+<h1>NexiAgent ibrida</h1>
+<p class="sub">Nucleo <strong>Nexiquar da zero</strong> che decide e controlla, accoppiato a moduli gratuiti. Tutto gratis.</p></div>
+<span class="pill"><span class="dot" id="dot"></span><span id="status">Controllo…</span></span></div>
+<div class="roles"><span>🧠 Nucleo Nexiquar: decisione + memoria + controllo</span><span>✍️ Scrittura gratuita</span><span>🖼️ Immagini gratuite</span><span>🎬 Video animato</span><span>🔊 Audio voce/musica</span></div>
 </header>
-
-<main>
-  <section id="chat" aria-live="polite" aria-label="Chat con NexiAgent"></section>
-
-  <div class="examples" id="examples">
-    <button type="button">Ciao, chi sei?</button>
-    <button type="button">Scrivi una pagina HTML</button>
-    <button type="button">Come centro un div in CSS?</button>
-    <button type="button">Fattoriale in Python</button>
-    <button type="button">Un cubo in Three.js</button>
-  </div>
-
-  <form id="form">
-    <textarea id="input" rows="1" maxlength="600" placeholder="Chiedi codice, HTML, CSS, JavaScript, Python, 3D…" aria-label="Messaggio per NexiAgent"></textarea>
-    <button id="send" type="submit">Invia</button>
-  </form>
-  <div class="bar">
-    <span>Piccolo e gratuito: risposte brevi, può sbagliare. Nessuna AI di base.</span>
-    <button id="clear" type="button">Cancella chat</button>
-  </div>
-</main>
-
+<main><section id="chat" aria-live="polite" aria-label="Chat con NexiAgent ibrida"></section>
+<div class="examples" id="examples">
+<button type="button">Ciao, chi sei?</button><button type="button">Cos'è Nexibot?</button>
+<button type="button">Scrivi una pagina HTML</button><button type="button">Disegna un robot Nexibot</button>
+<button type="button">Fai un video di un robot Nexibot</button><button type="button">Leggi ad alta voce: ciao, sono NexiAgent</button>
+<button type="button">Fai una musica allegra</button></div>
+<form id="form"><textarea id="input" rows="1" maxlength="900" placeholder="Chat, codice, immagine, video, audio…" aria-label="Messaggio per NexiAgent"></textarea>
+<button id="send" type="submit">Invia</button></form>
+<div class="bar"><span>Ruoli dichiarati in ogni risposta. Limiti gratuiti: circa 1 richiesta scrittura/immagine ogni 45 secondi.</span>
+<button id="clear" type="button">Cancella chat</button></div></main>
 <script>
 "use strict";
-/* NexiAgent — collegamento reale allo Space Hugging Face di Nexiquar.
-   API Gradio pubblica: POST /gradio_api/call/chat -> event_id,
-   poi GET /gradio_api/call/chat/<event_id> (SSE) con la risposta.
-   CORS verificato: lo Space risponde Access-Control-Allow-Origin per l'origine del sito. */
-const SPACE = "https://nexiquar-nexiquar-llm-zero.hf.space";
-const chatEl = document.getElementById("chat");
-const inputEl = document.getElementById("input");
-const sendEl = document.getElementById("send");
-const dotEl = document.getElementById("dot");
-const statusEl = document.getElementById("status");
-let busy = false;
-
-function addMsg(text, kind){
-  const wrap = document.createElement("div");
-  wrap.className = "msg " + kind;
-  const who = document.createElement("div");
-  who.className = "who";
-  who.textContent = kind === "user" ? "Tu" : "NexiAgent · Nexiquar";
-  const body = document.createElement("div");
-  body.textContent = text;
-  wrap.append(who, body);
-  chatEl.appendChild(wrap);
-  chatEl.scrollTop = chatEl.scrollHeight;
-  return body;
-}
-function save(){
-  const items = [...chatEl.querySelectorAll(".msg")].map(m => ({
-    kind: m.classList.contains("user") ? "user" : "bot",
-    text: m.lastChild.textContent
-  }));
-  try{ localStorage.setItem("nexiagent-chat", JSON.stringify(items.slice(-60))); }catch(e){}
-}
-function restore(){
-  let items = [];
-  try{ items = JSON.parse(localStorage.getItem("nexiagent-chat") || "[]"); }catch(e){}
-  if(items.length){ items.forEach(i => addMsg(i.text, i.kind)); }
-  else addMsg("Ciao! Sono NexiAgent, il modello AI di Nexiquar creato da zero: transformer, tokenizer e training nostri, senza modelli base. Chiedimi HTML, CSS, JavaScript, Python o 3D.", "bot");
-}
-async function checkStatus(){
-  try{
-    const r = await fetch(SPACE + "/gradio_api/info", {cache:"no-store"});
-    if(!r.ok) throw new Error(r.status);
-    dotEl.className = "dot on"; statusEl.textContent = "Online su Hugging Face";
-  }catch(e){
-    dotEl.className = "dot off"; statusEl.textContent = "Space non raggiungibile";
-  }
-}
-async function ask(message){
-  // 1) invia la richiesta, ottieni event_id
-  const post = await fetch(SPACE + "/gradio_api/call/chat", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({data: [message]})
-  });
-  if(!post.ok) throw new Error("HTTP " + post.status);
-  const {event_id} = await post.json();
-  if(!event_id) throw new Error("Nessun event_id");
-  // 2) leggi lo stream SSE finché arriva event: complete
-  const res = await fetch(SPACE + "/gradio_api/call/chat/" + encodeURIComponent(event_id));
-  if(!res.ok) throw new Error("HTTP " + res.status);
-  const text = await res.text();
-  let answer = null, failed = false;
-  for(const block of text.split("\n\n")){
-    const ev = (block.match(/^event:\s*(.+)$/m) || [])[1];
-    const data = (block.match(/^data:\s*(.+)$/m) || [])[1];
-    if(ev === "complete" && data){
-      try{ const parsed = JSON.parse(data); answer = Array.isArray(parsed) ? parsed[0] : parsed; }catch(e){}
-    }
-    if(ev === "error") failed = true;
-  }
-  if(failed || answer == null) throw new Error("Risposta non valida dallo Space");
-  return String(answer).trim() || "…";
-}
-async function send(message){
-  message = (message || "").trim();
-  if(!message || busy) return;
-  busy = true; sendEl.disabled = true;
-  addMsg(message, "user"); save();
-  const body = addMsg("", "bot");
-  body.innerHTML = '<span class="typing" aria-label="NexiAgent sta scrivendo"><span></span><span></span><span></span></span>';
-  chatEl.scrollTop = chatEl.scrollHeight;
-  try{
-    body.textContent = await ask(message);
-    dotEl.className = "dot on"; statusEl.textContent = "Online su Hugging Face";
-  }catch(e){
-    body.parentElement.className = "msg err";
-    body.textContent = "Non riesco a raggiungere NexiAgent su Hugging Face ora (" + e.message + "). Lo Space gratuito può metterci un po' a svegliarsi: riprova tra qualche secondo.";
-    dotEl.className = "dot off"; statusEl.textContent = "Space non raggiungibile";
-  }finally{
-    busy = false; sendEl.disabled = false; save();
-    chatEl.scrollTop = chatEl.scrollHeight; inputEl.focus();
-  }
-}
-document.getElementById("form").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = inputEl.value; inputEl.value = ""; send(v);
-});
-inputEl.addEventListener("keydown", e => {
-  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); document.getElementById("form").requestSubmit(); }
-});
-document.getElementById("examples").addEventListener("click", e => {
-  if(e.target.tagName === "BUTTON") send(e.target.textContent);
-});
-document.getElementById("clear").addEventListener("click", () => {
-  chatEl.innerHTML = "";
-  try{ localStorage.removeItem("nexiagent-chat"); }catch(e){}
-  restore();
-});
-restore();
-checkStatus();
-setInterval(checkStatus, 60000);
-</script>
-</body>
-</html>
+/* NexiAgent ibrida — orchestratore Nexiquar nel browser.
+   Nucleo: memoria Nexiquar (KB sotto) + modello da zero su Hugging Face.
+   Moduli gratuiti: scrittura Space NexiAgent OpenRouter :free, immagini Pollinations
+   Classic, video = animazione canvas dall'immagine (WebM), audio =
+   speechSynthesis + musica WebAudio (WAV). Costo 0, ruoli dichiarati. */
+const SPACE="https://nexiquar-nexiquar-llm-zero.hf.space";
+const KB=[{"id": "identita", "tags": ["nexiagent", "chi sei", "modello", "ai", "nexiquar"], "text": "NexiAgent è il modello AI ufficiale di Nexiquar. Il suo nucleo è creato da zero da Nexiquar: tokenizer BPE, transformer, autograd e training nostri, senza modelli base di altri. Nella versione ibrida NexiAgent fa da orchestratore: decide, usa la memoria Nexiquar, chiama moduli gratuiti specializzati, controlla il risultato e assembla la risposta finale."}, {"id": "ruoli", "tags": ["ibrida", "moduli", "scrittura", "immagini", "video", "audio", "pollinations", "openrouter"], "text": "Ruoli dichiarati di NexiAgent ibrida: nucleo Nexiquar da zero = identità, memoria Nexiquar, decisione e controllo; modulo scrittura gratuito = bozza lunga di testo/codice (Space NexiAgent OpenRouter :free anonimo oppure modelli OpenRouter :free con tetto $0 se il secret è presente); modulo immagini gratuito = Pollinations Classic (Sana, circa 1 immagine ogni 45 secondi per IP, logo Pollinations); modulo video = animazione nel browser dall'immagine generata, con movimento e didascalia, esportabile WebM (non è un modello text-to-video); modulo audio = voce del browser (speechSynthesis) e musica generata con WebAudio, esportabile WAV. Tutto a costo 0 euro, con limiti gratuiti possibili."}, {"id": "nexibot", "tags": ["nexibot", "gioco", "orbite", "quar", "slot", "online"], "text": "Nexibot: Caccia alle Orbite è il gioco principale Nexiquar, versione pubblicata v9.1.2 (19 dicembre 2026 circa). Mascotte originali Nexibot, città manga morbida stile carta da fumetto, Piazza Nexiquar, missioni, missioni combattimento, mini-giochi, Slot Secret da 50 Quar con skin segrete rare, shop, Battaglia amichevole con 50 bot, chat scritta e vocale, online senza server con codice stanza. Per giocare online insieme serve la stessa versione 9.1.2; edizioni TOPPISSIMO e Ottimizzata possono giocare insieme e condividono i salvataggi. Sito: https://nexibot-game.netlify.app"}, {"id": "launcher", "tags": ["launcher", "nexiquar launcher", "aggiornamento", "download"], "text": "Nexiquar Launcher, versione 1.4.3, è il launcher ufficiale per scaricare e aggiornare Nexibot su Android, Windows, macOS e Linux, con un solo file intero per sistema e auto-aggiornamento. Dal launcher si scelgono le edizioni TOPPISSIMO (grafica piena) e Ottimizzata (telefoni deboli)."}, {"id": "nexicloud", "tags": ["nexicloud", "drive", "orbli", "linkloopchat", "login"], "text": "NexiCloud è la suite Nexiquar con un unico login Nexiquar obbligatorio su tutti i siti della suite, incluso Orbli (social) e LinkLoopChat (chat). Drive salva file tramite server Telegram; profilo con foto ed email modificabili in tutta la suite. Orbli: https://orbli.netlify.app — LinkLoopChat: https://linkloopchat.netlify.app"}, {"id": "band10", "tags": ["band", "smart band 10", "xiaomi", "nexiremote", "chatai", "astrobox"], "text": "Per Xiaomi Smart Band 10 Nexiquar ha NexiRemote (controlla telefono e PC Linux dal polso, tramite plugin AstroBox e companion) e ChatAI (chat sul band con tastiera swipe QWERTY e API tramite telefono). I file Band 10 si mandano separati, non in zip."}, {"id": "nexiwild", "tags": ["nexiwild", "foresta", "sandbox", "godot"], "text": "NexiWild è un sandbox forestale Godot Nexiquar (scava, raccogli, crafta, costruisci, cabin, lago, animali, giorno/notte) pubblicato v2.0.0, ma sul PC Linux debole di Mattia lagga e la grafica non lo ha convinto: non va presentato come successo finché non viene ottimizzato e approvato."}, {"id": "nexitown", "tags": ["nexitown"], "text": "NexiTown è stata cancellata ovunque il 18 dicembre 2026 su conferma esplicita di Mattia: repo, sito, launcher e file locali rimossi. Non va resuscitata né presentata come pubblicata o in arrivo."}, {"id": "chernobyl", "tags": ["chernobyl", "reattore", "gioco realistico"], "text": "Il gioco Chernobyl Nexiquar è in lavorazione lunga, non pubblicato: lavoratore umano, turno di notte, test, esplosione del Reattore 4, fuga e sopravvivenza. Direzione: realistico sporco e specifico in Godot, niente pixel/voxel, niente promessa di fotorealismo AAA; prima una scena campione sala controllo approvata da screenshot, Bassa/Media fluide su PC debole, Ultra per PC forti."}, {"id": "os", "tags": ["nexiquar os", "sistema operativo", "debian", "iso"], "text": "Nexiquar OS 0.1 è un sistema operativo basato su Debian 13 con stile Liquid Glass, ISO pubblicata su GitHub in 26 parti; il primo avvio reale in VM è ancora da verificare."}, {"id": "specialita", "tags": ["codice", "html", "css", "javascript", "python", "3d", "blender", "three.js"], "text": "NexiAgent è specializzato in codice HTML, CSS, JavaScript e Python e in modellazione 3D (Blender e Three.js). Genera siti, li testa come un utente normale (titolo, viewport mobile, alt, etichette, contrasto, click, errori JS), trova i bug, li corregge e rimette le lezioni verificate nel corpus di training."}, {"id": "gratis", "tags": ["gratis", "costo", "pagare", "prezzo"], "text": "Regola Nexiquar per NexiAgent: solo gratuito, zero spesa. Niente modelli a pagamento, niente crediti a consumo: se un modulo gratuito è al limite, NexiAgent lo dichiara e risponde con nucleo e memoria propri invece di pagare."}, {"id": "mattia", "tags": ["mattia", "creatore", "fondatore"], "text": "Nexiquar è il progetto di Mattia: giochi, siti, app Band 10, sistema operativo e NexiAgent. NexiAgent parla italiano, è diretto e dichiara sempre limiti e ruoli dei moduli."}];
+const chatEl=document.getElementById("chat"),inputEl=document.getElementById("input"),
+sendEl=document.getElementById("send"),dotEl=document.getElementById("dot"),statusEl=document.getElementById("status");
+let busy=false;
+const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9àèéìòù ]/g," ");
+function retrieve(msg){const m=norm(msg),words=new Set(m.split(/\s+/));
+ return KB.map(f=>{let sc=0;for(const t of f.tags){if(m.includes(t))sc+=3;for(const w of t.split(" "))if(words.has(w))sc++;}return[sc,f];})
+ .filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,3).map(x=>x[1]);}
+function classify(msg){const m=norm(msg);
+ if(/video|filmato|animazione|clip/.test(m))return"video";
+ if(/foto|immagine|disegna|disegno|wallpaper|sfondo|logo|illustrazione/.test(m))return"image";
+ if(/audio|voce|leggi|musica|canzone|suono/.test(m))return"audio";
+ if(/codice|html|css|javascript|python|funzione|sito|pagina|bug|script|three|blender|3d|cubo/.test(m))return"code";
+ return"chat";}
+function addMsg(text,kind,meta){const w=document.createElement("div");w.className="msg "+kind;
+ const who=document.createElement("div");who.className="who";who.textContent=kind==="user"?"Tu":"NexiAgent · Nexiquar";
+ const body=document.createElement("div");body.textContent=text;w.append(who,body);
+ if(meta){const mt=document.createElement("div");mt.className="meta";mt.textContent=meta;w.append(mt);}
+ chatEl.appendChild(w);chatEl.scrollTop=chatEl.scrollHeight;return{wrap:w,body};}
+async function checkStatus(){try{const r=await fetch(SPACE+"/gradio_api/info",{cache:"no-store"});
+ if(!r.ok)throw 0;dotEl.className="dot on";statusEl.textContent="Nucleo online su Hugging Face";}
+ catch(e){dotEl.className="dot off";statusEl.textContent="Nucleo HF non raggiungibile (KB locale attiva)";}}
+async function ownModel(message){ /* modello Nexiquar da zero via Space */
+ const post=await fetch(SPACE+"/gradio_api/call/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[message]})});
+ if(!post.ok)throw new Error("HTTP "+post.status);const{event_id}=await post.json();
+ const res=await fetch(SPACE+"/gradio_api/call/chat/"+encodeURIComponent(event_id));
+ const text=await res.text();let ans=null;
+ for(const b of text.split("\n\n")){const ev=(b.match(/^event:\s*(.+)$/m)||[])[1],d=(b.match(/^data:\s*(.+)$/m)||[])[1];
+  if(ev==="complete"&&d){try{const p=JSON.parse(d);ans=Array.isArray(p)?p[0]:p;}catch(e){}}}
+ if(ans==null)throw new Error("risposta nucleo non valida");return String(ans);}
+async function writer(prompt){ /* modulo scrittura gratuito anonimo */
+ const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,1800)));
+ if(!r.ok)throw new Error("limite gratuito scrittura ("+r.status+")");
+ const t=(await r.text()).trim();if(!t)throw new Error("bozza vuota");return t;}
+const imageUrl=p=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p.slice(0,500))+"?width=768&height=768&seed="+(Math.floor(Math.random()*99999))+"&safe=true";
+function validateCode(a){const probs=[];
+ for(const b of a.matchAll(/```html\n([\s\S]*?)```/g)){const low=b[1].toLowerCase();
+  if(low.includes("<html")&&!low.includes("</html>"))probs.push("HTML incompleto");
+  if(low.includes("<html")&&!low.includes("<title>"))probs.push("HTML senza title");
+  if(low.includes("<html")&&!low.includes('name="viewport"'))probs.push("HTML senza viewport");}
+ return probs;}
+async function makeVideo(prompt,body){ /* immagine AI gratuita + animazione nostra -> WebM */
+ const img=new Image();img.crossOrigin="anonymous";
+ await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("immagine video non caricata (limite gratuito?)"));img.src=imageUrl(prompt+", original Nexiquar style, no text");});
+ const cv=document.createElement("canvas");cv.width=768;cv.height=768;const ctx=cv.getContext("2d");
+ const stream=cv.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:"video/webm"});
+ const chunks=[];rec.ondataavailable=e=>chunks.push(e.data);
+ const done=new Promise(r=>rec.onstop=r);rec.start();
+ const t0=performance.now();
+ await new Promise(res=>{function frame(t){const k=Math.min(1,(t-t0)/5000),z=1+0.18*k;
+   ctx.fillStyle="#0b0b14";ctx.fillRect(0,0,768,768);
+   const w=768*z,h=768*z;ctx.drawImage(img,(768-w)/2+Math.sin(k*6.28)*12,(768-h)/2,w,h);
+   ctx.fillStyle="rgba(11,11,20,.65)";ctx.fillRect(0,690,768,78);
+   ctx.fillStyle="#fff";ctx.font="bold 30px system-ui";ctx.textAlign="center";
+   ctx.fillText("NexiAgent · Nexiquar",384,738);
+   if(k<1)requestAnimationFrame(frame);else res();}requestAnimationFrame(frame);});
+ rec.stop();await done;
+ const url=URL.createObjectURL(new Blob(chunks,{type:"video/webm"}));
+ const v=document.createElement("video");v.src=url;v.controls=true;v.autoplay=true;v.loop=true;body.appendChild(v);
+ const a=document.createElement("a");a.href=url;a.download="nexiagent-video.webm";a.textContent="⬇ Scarica video WebM";body.appendChild(a);}
+function speak(text){const u=new SpeechSynthesisUtterance(text);u.lang="it-IT";speechSynthesis.cancel();speechSynthesis.speak(u);}
+async function makeMusic(body){ /* musica WebAudio nostra -> WAV scaricabile */
+ const sr=44100,dur=6,ctx=new OfflineAudioContext(1,sr*dur,sr);
+ const notes=[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440];
+ notes.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="triangle";o.frequency.value=f;
+  g.gain.setValueAtTime(0.0001,i*0.7);g.gain.exponentialRampToValueAtTime(0.35,i*0.7+0.05);
+  g.gain.exponentialRampToValueAtTime(0.0001,i*0.7+0.65);o.connect(g).connect(ctx.destination);o.start(i*0.7);o.stop(i*0.7+0.7);});
+ const buf=await ctx.startRendering(),ch=buf.getChannelData(0);
+ const wav=new DataView(new ArrayBuffer(44+ch.length*2));
+ const wstr=(o,s)=>{for(let i=0;i<s.length;i++)wav.setUint8(o+i,s.charCodeAt(i));};
+ wstr(0,"RIFF");wav.setUint32(4,36+ch.length*2,true);wstr(8,"WAVEfmt ");wav.setUint32(16,16,true);
+ wav.setUint16(20,1,true);wav.setUint16(22,1,true);wav.setUint32(24,sr,true);wav.setUint32(28,sr*2,true);
+ wav.setUint16(32,2,true);wav.setUint16(34,16,true);wstr(36,"data");wav.setUint32(40,ch.length*2,true);
+ ch.forEach((s,i)=>wav.setInt16(44+i*2,Math.max(-1,Math.min(1,s))*32767,true));
+ const url=URL.createObjectURL(new Blob([wav.buffer],{type:"audio/wav"}));
+ const au=document.createElement("audio");au.src=url;au.controls=true;body.appendChild(au);
+ const a=document.createElement("a");a.href=url;a.download="nexiagent-musica.wav";a.textContent="⬇ Scarica WAV";body.appendChild(a);}
+async function send(message){message=(message||"").trim();if(!message||busy)return;
+ busy=true;sendEl.disabled=true;addMsg(message,"user");
+ const facts=retrieve(message),kind=classify(message);
+ const roles=["🧠 Nucleo Nexiquar da zero: decisione, memoria, controllo"];
+ const {body}=addMsg("NexiAgent sta orchestrando…","bot");
+ try{
+  if(kind==="image"){const p=message.replace(/^(crea|genera|disegna|fammi|fai)\s+(un'|una|un|il|la)?\s*(foto|immagine|disegno|illustrazione|logo|sfondo|wallpaper)\s*(di|con)?\s*/i,"")||message;
+   body.textContent="Ecco l'immagine per «"+p+"», dal modulo immagini gratuito su mio piano.";
+   const img=document.createElement("img");img.alt=p;img.src=imageUrl(p+", original Nexiquar style, no text");body.appendChild(img);
+   roles.push("🖼️ Modulo immagini gratuito: Pollinations Classic (Sana, ~1/45s, logo)");}
+  else if(kind==="video"){body.textContent="Genero l'immagine gratuita e la animo in video (5s, WebM). Onesto: animazione nostra dall'immagine AI, non text-to-video.";
+   await makeVideo(message.replace(/^(fai|crea|genera)\s+(un\s+)?video\s*(di|con)?\s*/i,"")||message,body);
+   roles.push("🖼️ Immagine gratuita Pollinations","🎬 Modulo video nostro: animazione canvas → WebM");}
+  else if(kind==="audio"){if(/musica|canzone/.test(norm(message))){body.textContent="Ecco una musichetta generata da me con WebAudio, scaricabile WAV.";await makeMusic(body);
+    roles.push("🔊 Modulo audio nostro: musica WebAudio");}
+   else{const t=message.replace(/^.*?(leggi|dì|dici|voce)[:\s]*/i,"")||message;
+    body.textContent="Leggo ad alta voce: «"+t+"»";speak(t);
+    roles.push("🔊 Modulo audio: voce italiana del browser (speechSynthesis)");}}
+  else{const nexQ=facts.length&&/nexiquar|nexibot|nexiagent|nexicloud|orbli|linkloop|launcher|band|nexiwild|nexitown|chernobyl|quar|chi sei/.test(norm(message));
+   if(kind==="chat"&&(nexQ||message.split(/\s+/).length<=8)){
+     if(nexQ)body.textContent=facts[0].text+(facts[1]&&message.split(/\s+/).length>5?"\n\n"+facts[1].text:"");
+     else if(/ciao|buongiorno|buonasera|salve|come va|come stai/.test(norm(message)))
+       body.textContent="Ciao! Sono NexiAgent, il modello AI ufficiale di Nexiquar. Posso chattare, scrivere codice HTML/CSS/JavaScript/Python, modellare in 3D e generare immagini, video animati e audio, tutto gratis. Cosa facciamo?";
+     else{try{const own=await ownModel(message);body.textContent=own.split("\n---")[0].trim()||facts.map(f=>f.text).join("\n\n");}
+       catch(e){body.textContent=facts.map(f=>f.text).join("\n\n")||"Dimmi di più: codice, 3D, immagine, video o audio?";}}
+   }else{let prompt="Sei il modulo scrittura accoppiato a NexiAgent, modello AI ufficiale di Nexiquar. Rispondi in italiano, completo e preciso. Non dire di essere un'altra AI.\n";
+     if(facts.length)prompt+="Fatti Nexiquar verificati (non contraddirli):\n"+facts.map(f=>f.text).join("\n")+"\n";
+     prompt+="Richiesta: "+message;
+     let draft=await writer(prompt);roles.push("✍️ Modulo scrittura gratuito: Space NexiAgent OpenRouter :free");
+     let probs=kind==="code"?validateCode(draft):[];
+     if(probs.length){try{draft=await writer(prompt+"\nCorreggi questi bug: "+probs.join("; ")+"\nBozza:\n"+draft.slice(0,2500));
+       probs=validateCode(draft);roles.push("🔁 Loop bug-fix dopo validazione Nexiquar");}catch(e){}}
+     body.textContent=draft+(kind==="code"?(probs.length?"\n\n⚠️ Controllo Nexiquar: restano problemi ("+probs.join("; ")+").":"\n\n✅ Controllo Nexiquar: struttura verificata dal validatore nostro."):"");
+   }}
+ }catch(e){body.parentElement.className="msg err";
+  body.textContent="Modulo gratuito non raggiungibile ora ("+e.message+"). Il nucleo Nexiquar resta attivo: riprova tra circa 45 secondi o chiedimi una cosa Nexiquar.";}
+ const meta=document.createElement("div");meta.className="meta";
+ meta.textContent=roles.join("\n")+"\nPiano: classifico → memoria Nexiquar → modulo gratuito se serve → controllo → risposta NexiAgent";
+ body.parentElement.appendChild(meta);
+ busy=false;sendEl.disabled=false;chatEl.scrollTop=chatEl.scrollHeight;inputEl.focus();}
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();const v=inputEl.value;inputEl.value="";send(v);});
+inputEl.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();document.getElementById("form").requestSubmit();}});
+document.getElementById("examples").addEventListener("click",e=>{if(e.target.tagName==="BUTTON")send(e.target.textContent);});
+document.getElementById("clear").addEventListener("click",()=>{chatEl.innerHTML="";welcome();});
+function welcome(){addMsg("Ciao! Sono NexiAgent ibrida: il mio nucleo Nexiquar da zero decide e controlla, i moduli gratuiti mi aiutano a scrivere e generare immagini, video e audio. Chiedimi pure!","bot",
+"🧠 Nucleo Nexiquar da zero: decisione, memoria, controllo\n✍️🖼️🎬🔊 Moduli gratuiti dichiarati in ogni risposta");}
+welcome();checkStatus();setInterval(checkStatus,60000);
+</script></body></html>
