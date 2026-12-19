@@ -91,10 +91,16 @@ async function ownModel(message){ /* modello Nexiquar da zero via Space */
  for(const b of text.split("\n\n")){const ev=(b.match(/^event:\s*(.+)$/m)||[])[1],d=(b.match(/^data:\s*(.+)$/m)||[])[1];
   if(ev==="complete"&&d){try{const p=JSON.parse(d);ans=Array.isArray(p)?p[0]:p;}catch(e){}}}
  if(ans==null)throw new Error("risposta nucleo non valida");return String(ans);}
-async function writer(prompt){ /* modulo scrittura gratuito anonimo */
- const r=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt.slice(0,1800)));
- if(!r.ok)throw new Error("limite gratuito scrittura ("+r.status+")");
- const t=(await r.text()).trim();if(!t)throw new Error("bozza vuota");return t;}
+const WRITER_SPACE="https://nexiquar-nexiagent.hf.space";
+async function writer(prompt){ /* Space scrittura OpenRouter :free $0; Qwen :free auto se compare */
+ const post=await fetch(WRITER_SPACE+"/gradio_api/call/chat_reply",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:[prompt.slice(0,3000),[]]})});
+ if(!post.ok)throw new Error("limite gratuito scrittura ("+post.status+")");
+ const{event_id}=await post.json();
+ const res=await fetch(WRITER_SPACE+"/gradio_api/call/chat_reply/"+encodeURIComponent(event_id));
+ const text=await res.text();let ans=null;
+ for(const b of text.split("\n\n")){if(b.startsWith("event: complete")){try{const d=JSON.parse(b.split("data: ")[1]);const h=Array.isArray(d)?d[0]:[];for(let i=h.length-1;i>=0;i--){if(h[i].role==="assistant"){ans=Array.isArray(h[i].content)?h[i].content.map(c=>c.text||"").join(""):h[i].content;break;}}}catch(e){}}}
+ if(!ans||!String(ans).trim())throw new Error("bozza vuota");
+ return String(ans).replace(/\b(sono|mi chiamo)\s+(claude|qwen|chatgpt)\b[^.\n]*\.?/gi,"Sono NexiAgent, il modello AI ufficiale di Nexiquar.").trim();}
 const imageUrl=p=>"https://image.pollinations.ai/prompt/"+encodeURIComponent(p.slice(0,500))+"?width=768&height=768&seed="+(Math.floor(Math.random()*99999))+"&safe=true";
 function validateFacts(a,msg){const probs=[],low=(a||"").toLowerCase();
  const scrub=low.replace(/non\s+(è|e')\s+un\s+gioco\s+di\s+carte/g,"").replace(/non\s+sono\s+carte(\s+da\s+gioco)?/g,"");
@@ -108,11 +114,17 @@ function correctFacts(a,facts){const keep=(a||"").split(/(?<=[.!?])\s+/).filter(
  const corr=facts.filter(f=>f.id==="nexibot"||f.id==="launcher").map(f=>f.text).join("\n\n");
  const body=keep.join(" ").trim();return body?body+"\n\n"+corr:corr;}
 function validateCode(a){const probs=[];
+ if((a.match(/```/g)||[]).length%2)probs.push("blocco codice non chiuso");
+ if(/\b(TODO|FIXME|lorem ipsum|placeholder)\b/i.test(a))probs.push("codice incompleto TODO/placeholder");
  for(const b of a.matchAll(/```html\n([\s\S]*?)```/g)){const low=b[1].toLowerCase();
-  if(low.includes("<html")&&!low.includes("</html>"))probs.push("HTML incompleto");
-  if(low.includes("<html")&&!low.includes("<title>"))probs.push("HTML senza title");
-  if(low.includes("<html")&&!low.includes('name="viewport"'))probs.push("HTML senza viewport");}
- return probs;}
+  for(const [n,m] of [["<!doctype html","HTML senza doctype"],['lang="it"',"HTML senza lang=it"],["<title>","HTML senza title"],['name="viewport"',"HTML senza viewport"],["</html>","HTML incompleto"],["<h1","HTML senza h1"]])if(!low.includes(n))probs.push(m);
+  const ids=[...b[1].matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);if(new Set(ids).size!==ids.length)probs.push("HTML id duplicati");
+  for(const img of b[1].matchAll(/<img\b[^>]*>/gi))if(!/alt=/i.test(img[0]))probs.push("HTML img senza alt");
+  for(const btn of b[1].matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/gi))if(!btn[1].replace(/<[^>]+>/g,"").trim())probs.push("HTML pulsante vuoto");}
+ for(const b of a.matchAll(/```(?:python|py)\n([\s\S]*?)```/g)){
+  if(/def\s+\w+\s*\([^)]*$/.test(b[1]))probs.push("Python funzione incompleta");
+  if(b[1].includes("def ")&&!b[1].includes("assert ")&&!b[1].includes("print("))probs.push("Python senza test/esempio");}
+ return [...new Set(probs)];}
 async function makeVideo(prompt,body){ /* immagine AI gratuita + animazione nostra -> WebM */
  const img=new Image();img.crossOrigin="anonymous";
  await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("immagine video non caricata (limite gratuito?)"));img.src=imageUrl(prompt+", original Nexiquar style, no text");});
@@ -174,15 +186,16 @@ async function send(message){message=(message||"").trim();if(!message||busy)retu
        body.textContent="Ciao! Sono NexiAgent, il modello AI ufficiale di Nexiquar. Posso chattare, scrivere codice HTML/CSS/JavaScript/Python, modellare in 3D e generare immagini, video animati e audio, tutto gratis. Cosa facciamo?";
      else{try{const own=await ownModel(message);body.textContent=own.split("\n---")[0].trim()||facts.map(f=>f.text).join("\n\n");}
        catch(e){body.textContent=facts.map(f=>f.text).join("\n\n")||"Dimmi di più: codice, 3D, immagine, video o audio?";}}
-   }else{let prompt="Sei il modulo scrittura accoppiato a NexiAgent, modello AI ufficiale di Nexiquar. Rispondi in italiano, completo e preciso. Non dire di essere un'altra AI. Nexibot NON è un gioco di carte: è Nexibot: Caccia alle Orbite v9.1.2 con mascotte robot originali; Nexiquar Launcher è v1.4.3.\n";
+   }else{let prompt="Sei il modulo scrittura accoppiato a NexiAgent, modello AI ufficiale di Nexiquar. Rispondi in italiano, completo e preciso. Non dire di essere un'altra AI, né Qwen né Claude. STILE SCRITTURA tipo Qwen: diretto, chiaro, esempi concreti, niente riempitivi. RIGORE CODICE tipo Claude: codice completo eseguibile, niente TODO/placeholder, casi limite, sicurezza/accessibilità, HTML doctype/lang/title/viewport/alt/label, Python test/assert, rileggi e correggi bug prima di rispondere.  Nexibot NON è un gioco di carte: è Nexibot: Caccia alle Orbite v9.1.2 con mascotte robot originali; Nexiquar Launcher è v1.4.3.\n";
      if(facts.length)prompt+="Fatti Nexiquar verificati (non contraddirli):\n"+facts.map(f=>f.text).join("\n")+"\n";
      prompt+="Richiesta: "+message;
-     let draft=await writer(prompt);roles.push("✍️ Modulo scrittura gratuito: Space NexiAgent OpenRouter :free");
+     let draft=await writer(prompt);roles.push("✍️ Modulo scrittura gratuito: Space NexiAgent OpenRouter :free (Qwen :free auto se compare)","🌟 Scrittura stile Qwen + rigore codice stile Claude, senza fingere di essere loro");
      const fp=validateFacts(draft,message);
      if(fp.length){draft=correctFacts(draft,facts);roles.push("🛡️ Controllo fatti Nexiquar: bozza corretta con la KB ("+fp.join("; ")+")");}
      let probs=kind==="code"?validateCode(draft):[];
-     if(probs.length){try{draft=await writer(prompt+"\nCorreggi questi bug: "+probs.join("; ")+"\nBozza:\n"+draft.slice(0,2500));
-       probs=validateCode(draft);roles.push("🔁 Loop bug-fix dopo validazione Nexiquar");}catch(e){}}
+     for(let attempt=0;attempt<2&&probs.length;attempt++){try{draft=await writer(prompt+"\nAUTOREVISIONE RIGOROSA, correggi tutti i bug e restituisci solo finale completo: "+probs.join("; ")+"\nBozza:\n"+draft.slice(0,2500));
+       const fp2=validateFacts(draft,message);if(fp2.length)draft=correctFacts(draft,facts);
+       probs=validateCode(draft);roles.push("🔁 Loop bug-fix/autorevisione dopo validazione Nexiquar");}catch(e){break;}}
      body.textContent=draft+(kind==="code"?(probs.length?"\n\n⚠️ Controllo Nexiquar: restano problemi ("+probs.join("; ")+").":"\n\n✅ Controllo Nexiquar: struttura verificata dal validatore nostro."):"");
    }}
  }catch(e){body.parentElement.className="msg err";
