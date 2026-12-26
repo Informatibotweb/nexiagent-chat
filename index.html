@@ -101,7 +101,53 @@ function isHtmlRequest(message){if(isDeployQuestion(message))return false;
 function htmlTemplate(message){const nexibot=/nexibot/i.test(message||"");
  const title=nexibot?"Nexibot: Caccia alle Orbite":"Pagina Nexiquar";
  const lead=nexibot?"Il gioco 3D Nexiquar v9.1.2 con mascotte robot originali, missioni, mini-giochi e online con codice stanza.":"Una pagina veloce e completa creata da NexiAgent, il modello AI ufficiale di Nexiquar.";
- return "Ecco una pagina HTML completa e valida, pronta da salvare come index.html:\n\n```html\n<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>"+title+"</title>\n<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b0b14;color:#f2f2fa}main{max-width:760px;margin:0 auto;padding:64px 20px}h1{font-size:clamp(32px,7vw,56px);line-height:1.05}p{color:#c9c9df;font-size:19px;line-height:1.6}button{background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:17px;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style>\n</head>\n<body>\n<main>\n<h1>"+title+"</h1>\n<p>"+lead+"</p>\n<button id=\"cta\" type=\"button\" aria-label=\"Scopri Nexiquar\">Scopri Nexiquar</button>\n<p id=\"msg\" aria-live=\"polite\"></p>\n</main>\n<script>document.getElementById('cta').addEventListener('click',()=>{document.getElementById('msg').textContent='Benvenuto in Nexiquar!';});<\/script>\n</body>\n</html>\n```";}
+ return "Ecco una pagina HTML completa e valida, pronta da salvare come index.html:\n\n```html\n<!DOCTYPE html>\n<html lang=\"it\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>"+title+"</title>\n<style>body{margin:0;font-family:system-ui,sans-serif;background:#0b0b14;color:#f2f2fa}main{max-width:760px;margin:0 auto;padding:64px 20px}h1{font-size:clamp(32px,7vw,56px);line-height:1.05}p{color:#c9c9df;font-size:19px;line-height:1.6}button{background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:14px 22px;font-size:17px;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:3px}</style>\n<style id="nx-kit-liquid-glass">
+/* Nexiquar kit-liquid-glass (valori esatti del kit di Mattia) */
+button:not(.piano):not(.plan):not(.card):not(.tile):not(.app-card):not(.app-tile):not([class*="-card"]):not([class*="card-"]):not([class*="-tile"]),
+.btn:not(.piano):not(.plan),.button:not(.piano):not(.plan),a[class*="btn"]:not(.piano):not(.plan),
+input[type="submit"],input[type="button"]{
+ background-color:rgba(255,255,255,.25)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(120%) brightness(1.15);backdrop-filter:blur(4px) saturate(120%) brightness(1.15);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),inset 0 0 5px rgba(255,255,255,.75),0 6px 6px rgba(0,0,0,.2),0 0 20px rgba(0,0,0,.1)!important;
+ border-radius:999px!important;
+ transition:transform .4s cubic-bezier(.175,.885,.32,2.2),scale .4s cubic-bezier(.175,.885,.32,2.2),background-color .4s cubic-bezier(.175,.885,.32,2.2),box-shadow .4s cubic-bezier(.175,.885,.32,2.2)!important}
+button:not(.piano):not(.plan):not(.card):not(.tile):not([class*="-card"]):not([class*="card-"]):hover,
+.btn:not(.piano):not(.plan):hover,.button:not(.piano):not(.plan):hover{scale:1.05}
+button:not(.piano):not(.plan):not(.card):not(.tile):not([class*="-card"]):not([class*="card-"]):active,
+.btn:not(.piano):not(.plan):active,.button:not(.piano):not(.plan):active{scale:.95}
+header,nav,.navbar,.topbar,.site-header,.main-nav,.nav-bar{
+ background-color:rgba(255,255,255,.25)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(120%) brightness(1.15);backdrop-filter:blur(4px) saturate(120%) brightness(1.15);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),inset 0 0 5px rgba(255,255,255,.75),0 6px 6px rgba(0,0,0,.2),0 0 20px rgba(0,0,0,.1)!important;
+ border-radius:999px;
+ transition:transform .4s cubic-bezier(.175,.885,.32,2.2),background-color .4s cubic-bezier(.175,.885,.32,2.2)}
+.card,.panel,.dialog,.modal,.tile,.piano,.plan,.app-card,.app-tile,.tool-card,.feature-card,.glass,
+[class*="-card"],[class*="card-"],[class*="-panel"],[class*="panel-"],[class*="-dialog"],[class*="-modal"]{
+ background-color:rgba(255,255,255,.25)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),inset 0 0 5px rgba(255,255,255,.75),0 6px 6px rgba(0,0,0,.2),0 0 20px rgba(0,0,0,.1)!important;
+ border-radius:24px!important;
+ transition:transform .4s cubic-bezier(.175,.885,.32,2.2),scale .4s cubic-bezier(.175,.885,.32,2.2),background-color .4s cubic-bezier(.175,.885,.32,2.2)}
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="submit"]):not([type="button"]),select{
+ background-color:rgba(255,255,255,.25)!important;
+ -webkit-backdrop-filter:blur(4px) saturate(120%) brightness(1.15);backdrop-filter:blur(4px) saturate(120%) brightness(1.15);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),inset 0 0 5px rgba(255,255,255,.75),0 6px 6px rgba(0,0,0,.2),0 0 20px rgba(0,0,0,.1)!important;
+ border-radius:999px!important;
+ transition:transform .4s cubic-bezier(.175,.885,.32,2.2),background-color .4s cubic-bezier(.175,.885,.32,2.2)}
+textarea{
+ background-color:rgba(255,255,255,.25)!important;
+ -webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);
+ box-shadow:inset 1px 1px 0 rgba(255,255,255,.75),inset 0 0 5px rgba(255,255,255,.75),0 6px 6px rgba(0,0,0,.2),0 0 20px rgba(0,0,0,.1)!important;
+ border-radius:26px!important}
+@supports (backdrop-filter:url(#nxKitLens)){
+ button:not(.piano):not(.plan):not(.card):not(.tile):not([class*="-card"]):not([class*="card-"]),
+ .btn:not(.piano):not(.plan),header,nav,.navbar,.topbar{
+  backdrop-filter:url(#nxKitLens) saturate(120%) brightness(1.15)}}
+@media (prefers-reduced-motion:reduce){
+ button,.btn,.button,header,nav,.card,.panel,input,select,textarea{transition:none!important}
+ button:hover,.btn:hover,.button:hover,button:active,.btn:active{scale:1}}
+</style>
+</head>\n<body>\n<main>\n<h1>"+title+"</h1>\n<p>"+lead+"</p>\n<button id=\"cta\" type=\"button\" aria-label=\"Scopri Nexiquar\">Scopri Nexiquar</button>\n<p id=\"msg\" aria-live=\"polite\"></p>\n</main>\n<script>document.getElementById('cta').addEventListener('click',()=>{document.getElementById('msg').textContent='Benvenuto in Nexiquar!';});<\/script>\n</body>\n</html>\n```";}
 function validateHtmlAnswer(a){const probs=validateCode(a||"");
  if(!/```html\n[\s\S]*?```/.test(a||""))probs.push("manca un blocco HTML completo");
  return [...new Set(probs)];}
@@ -247,4 +293,5 @@ document.getElementById("clear").addEventListener("click",()=>{chatEl.innerHTML=
 function welcome(){addMsg("Ciao! Sono NexiAgent ibrida: il mio nucleo Nexiquar da zero decide e controlla, i moduli gratuiti mi aiutano a scrivere e generare immagini, video e audio. Chiedimi pure!","bot",
 "🧠 Nucleo Nexiquar da zero: decisione, memoria, controllo\n✍️🖼️🎬🔊 Moduli gratuiti dichiarati in ogni risposta");}
 welcome();checkStatus();setInterval(checkStatus,60000);
-</script></body></html>
+</script><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="nxKitLens"><feGaussianBlur in="SourceGraphic" stdDeviation="50" result="blur"/><feDisplacementMap in="blur" in2="blur" scale="50" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
+</body></html>
